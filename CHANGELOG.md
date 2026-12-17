@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- New validators: `normalizeSaudiLandline` / `isValidSaudiLandline`,
+  `isValidSaudiPostalCode`, `isValidSaudiVatNumber` (15 digits,
+  starts/ends with 3; `zatcaQrPayload` now enforces this format).
+- New display masking: `maskSaudiPhone`, `maskIban`.
+- Phone normalization tolerates the trunk 0 after the country code
+  (`+966 055...`).
+- VAT rounding is symmetric for negative amounts (credit notes).
+- CLI: `--help` exits 0; `--version` flag added.
+
 ## 1.0.0
 
 - Initial release.

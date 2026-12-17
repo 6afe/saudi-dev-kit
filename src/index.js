@@ -35,6 +35,8 @@ export function normalizeSaudiPhone(text) {
   let digits = toWesternDigits(assertString(text, "phone")).replace(/[\s\-()]/g, "");
   if (digits.startsWith("+")) digits = digits.slice(1);
   if (digits.startsWith("00")) digits = digits.slice(2);
+  // Tolerate the trunk 0 after the country code: +966 055... -> +966 55...
+  if (/^9660\d{9}$/.test(digits)) digits = `966${digits.slice(4)}`;
   if (digits.startsWith("0")) digits = `966${digits.slice(1)}`;
   if (!digits.startsWith("966") && digits.length === 9) digits = `966${digits}`;
   return /^9665\d{8}$/.test(digits) ? `+${digits}` : null;
@@ -185,6 +187,75 @@ export function isValidIqama(text) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Landlines, postal codes, VAT registration numbers, masking         */
+/* ------------------------------------------------------------------ */
+
+const LANDLINE_AREA_CODES = ["11", "12", "13", "14", "16", "17"];
+
+/**
+ * Normalize a Saudi landline to E.164 (+9661XXXXXXXX). Accepts
+ * 011/012/013/014/016/017 area codes with 0, 966, 00966 or +966
+ * prefixes, spaces/dashes and Arabic digits. Returns null otherwise.
+ * Format only — does not prove the line exists.
+ */
+export function normalizeSaudiLandline(text) {
+  let digits = toWesternDigits(assertString(text, "phone")).replace(/[\s\-()]/g, "");
+  if (digits.startsWith("+")) digits = digits.slice(1);
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (/^9660\d{9}$/.test(digits)) digits = `966${digits.slice(4)}`;
+  if (digits.startsWith("0")) digits = `966${digits.slice(1)}`;
+  if (!digits.startsWith("966") && digits.length === 9) digits = `966${digits}`;
+  const match = /^966(1\d)(\d{7})$/.exec(digits);
+  return match && LANDLINE_AREA_CODES.includes(match[1]) ? `+${digits}` : null;
+}
+
+/** True when the input is a well-formed Saudi landline number. */
+export function isValidSaudiLandline(text) {
+  return typeof text === "string" && normalizeSaudiLandline(text) !== null;
+}
+
+/**
+ * True for a well-formed Saudi postal code: 5 digits, first digit
+ * 1-8 (postal region). Arabic digits accepted. Format only.
+ */
+export function isValidSaudiPostalCode(text) {
+  if (typeof text !== "string") return false;
+  return /^[1-8]\d{4}$/.test(toWesternDigits(text).replace(/\s/g, ""));
+}
+
+/**
+ * True for a well-formed Saudi VAT registration number: 15 digits,
+ * starting and ending with 3 (the ZATCA-issued format). Arabic
+ * digits and spaces accepted. Format only — verify registration
+ * status with ZATCA before relying on it.
+ */
+export function isValidSaudiVatNumber(text) {
+  if (typeof text !== "string") return false;
+  return /^3\d{13}3$/.test(toWesternDigits(text).replace(/\s/g, ""));
+}
+
+/**
+ * Mask a Saudi mobile for display/logs: "+966 55 *** **67".
+ * Returns null for invalid numbers. Keeps prefix + last 2 digits.
+ */
+export function maskSaudiPhone(text) {
+  const normalized = normalizeSaudiPhone(text);
+  if (!normalized) return null;
+  return `+966 ${normalized.slice(4, 6)} *** **${normalized.slice(-2)}`;
+}
+
+/**
+ * Mask a Saudi IBAN for display/logs, keeping country, bank code and
+ * the last 4 digits: "SA03 8000 **** **** **** 7519".
+ * Returns null for invalid IBANs.
+ */
+export function maskIban(text) {
+  if (!isValidSaudiIban(text)) return null;
+  const iban = compactIban(text);
+  return `${iban.slice(0, 4)} ${iban.slice(4, 8)} **** **** **** ${iban.slice(-4)}`;
+}
+
+/* ------------------------------------------------------------------ */
 /* VAT                                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -204,7 +275,10 @@ function assertRate(rate) {
 
 /** Round to 2 decimals (halves away from zero for positive amounts). */
 function round2(value) {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
+  // Halves away from zero, so negative amounts (credit notes) round
+  // symmetrically with positive ones.
+  const scaled = Math.abs(value) * 100;
+  return (Math.sign(value) * Math.round(scaled + 1e-9)) / 100;
 }
 
 /** VAT amount on a net (VAT-exclusive) amount. Default rate 15%. */
@@ -294,8 +368,10 @@ export function zatcaQrPayload({ sellerName, vatNumber, timestamp, total, vatTot
   assertString(sellerName, "sellerName");
   if (!sellerName.trim()) throw new TypeError("sellerName must not be empty");
   const vat = toWesternDigits(assertString(vatNumber, "vatNumber")).replace(/\s/g, "");
-  if (!/^\d{15}$/.test(vat)) {
-    throw new TypeError("vatNumber must be 15 digits");
+  if (!isValidSaudiVatNumber(vat)) {
+    throw new TypeError(
+      "vatNumber must be a 15-digit Saudi VAT number (starting and ending with 3)",
+    );
   }
   const bytes = new Uint8Array([
     ...tlv(1, sellerName),
@@ -365,4 +441,10 @@ export default {
   splitVat,
   zatcaQrPayload,
   decodeZatcaQrPayload,
+  normalizeSaudiLandline,
+  isValidSaudiLandline,
+  isValidSaudiPostalCode,
+  isValidSaudiVatNumber,
+  maskSaudiPhone,
+  maskIban,
 };

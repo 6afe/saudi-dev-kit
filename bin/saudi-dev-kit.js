@@ -25,6 +25,10 @@ import {
 } from "../src/index.js";
 
 const [command, ...args] = process.argv.slice(2);
+if (command === "--version" || command === "-v") {
+  console.log("1.1.0");
+  process.exit(0);
+}
 const flags = {};
 const positional = [];
 for (let i = 0; i < args.length; i++) {
@@ -114,5 +118,5 @@ Usage:
                    --total <n> --vat-total <n> [--timestamp <ISO>]
                                            ZATCA Phase 1 QR payload (Base64 TLV)
   saudi-dev-kit qr decode <base64>         Decode a ZATCA QR payload`);
-    process.exit(command ? 1 : 0);
+    process.exit(command && command !== "--help" && command !== "-h" && command !== "help" ? 1 : 0);
 }

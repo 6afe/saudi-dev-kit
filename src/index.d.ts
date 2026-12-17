@@ -28,6 +28,13 @@ export declare function parseSaudiIban(text: string): SaudiIbanParts | null;
 export declare function isValidSaudiNationalId(text: string): boolean;
 export declare function isValidIqama(text: string): boolean;
 
+export declare function normalizeSaudiLandline(text: string): string | null;
+export declare function isValidSaudiLandline(text: string): boolean;
+export declare function isValidSaudiPostalCode(text: string): boolean;
+export declare function isValidSaudiVatNumber(text: string): boolean;
+export declare function maskSaudiPhone(text: string): string | null;
+export declare function maskIban(text: string): string | null;
+
 export declare function vatAmount(amount: number, rate?: number): number;
 export declare function addVat(amount: number, rate?: number): number;
 export declare function removeVat(total: number, rate?: number): number;
@@ -78,5 +85,11 @@ declare const saudiDevKit: {
   splitVat: typeof splitVat;
   zatcaQrPayload: typeof zatcaQrPayload;
   decodeZatcaQrPayload: typeof decodeZatcaQrPayload;
+  normalizeSaudiLandline: typeof normalizeSaudiLandline;
+  isValidSaudiLandline: typeof isValidSaudiLandline;
+  isValidSaudiPostalCode: typeof isValidSaudiPostalCode;
+  isValidSaudiVatNumber: typeof isValidSaudiVatNumber;
+  maskSaudiPhone: typeof maskSaudiPhone;
+  maskIban: typeof maskIban;
 };
 export default saudiDevKit;

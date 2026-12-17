@@ -117,3 +117,11 @@ synthetic examples only.
 ## License
 
 [MIT](LICENSE)
+
+## What's new in 1.1.0
+
+Landline validation (`normalizeSaudiLandline`), postal codes
+(`isValidSaudiPostalCode`), VAT registration numbers
+(`isValidSaudiVatNumber` — 15 digits starting and ending with 3),
+and display masking (`maskSaudiPhone`, `maskIban`) for logs and UIs.
+All validators remain format/checksum only.
