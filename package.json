@@ -1,12 +1,13 @@
 {
   "author": "Mohammed Alshehri (6afe)",
   "bin": {
+    "mizan": "./bin/saudi-dev-kit.js",
     "saudi-dev-kit": "./bin/saudi-dev-kit.js"
   },
   "bugs": {
     "url": "https://github.com/6afe/saudi-dev-kit/issues"
   },
-  "description": "Dependency-free Saudi developer utilities for JavaScript and TypeScript: mobile and IBAN validation, national ID / iqama checksums, VAT math, and ZATCA Phase 1 e-invoice QR payloads (TLV + Base64), with a CLI.",
+  "description": "mizan — dependency-free Saudi developer utilities for JavaScript and TypeScript: mobile and IBAN validation, national ID / iqama checksums, CR and National Address short codes, VAT invoice totals, and ZATCA Phase 1 e-invoice QR payloads (TLV + Base64), with a CLI. Formerly saudi-dev-kit.",
   "engines": {
     "node": ">=18"
   },
@@ -21,7 +22,8 @@
     "bin",
     "README.md",
     "README.ar.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "homepage": "https://github.com/6afe/saudi-dev-kit#readme",
   "keywords": [
@@ -35,11 +37,20 @@
     "national-id",
     "iqama",
     "phone",
-    "validation"
+    "validation",
+    "6afe",
+    "saudi-dev-kit",
+    "commercial-registration",
+    "national-address",
+    "sar",
+    "mizan"
   ],
   "license": "MIT",
   "main": "./src/index.js",
-  "name": "saudi-dev-kit",
+  "name": "mizan",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/6afe/saudi-dev-kit.git"
@@ -47,7 +58,8 @@
   "scripts": {
     "test": "node --test"
   },
+  "sideEffects": false,
   "type": "module",
   "types": "./src/index.d.ts",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

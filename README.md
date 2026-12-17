@@ -1,4 +1,10 @@
-# saudi-dev-kit
+# ⚖️ mizan
+
+> **mizan** (ميزان — "balance / scales", for validation and VAT
+> math that has to balance to the halala) is the new name of
+> **saudi-dev-kit**. Same library, sharper name: install `mizan`
+> instead of `saudi-dev-kit`, and import from `"mizan"`. The old
+> `saudi-dev-kit` CLI command still works as an alias.
 
 Dependency-free validation and formatting utilities Saudi developers
 repeatedly need, for JavaScript and TypeScript: mobile numbers, IBANs,
@@ -16,7 +22,7 @@ QR payloads** (TLV + Base64). Includes a CLI.
 ## Install
 
 ```bash
-npm install saudi-dev-kit
+npm install mizan
 ```
 
 ## Usage
@@ -29,7 +35,7 @@ import {
   isValidSaudiNationalId,
   addVat,
   zatcaQrPayload,
-} from "saudi-dev-kit";
+} from "mizan";
 
 normalizeSaudiPhone("٠٥٥ ١٢٣-٤٥٦٧");        // "+966551234567"
 isValidSaudiIban("SA03 8000 0000 6080 1016 7519"); // true
@@ -41,7 +47,7 @@ addVat(100);                                   // 115
 ## ZATCA Phase 1 QR payload
 
 ```js
-import { zatcaQrPayload, decodeZatcaQrPayload } from "saudi-dev-kit";
+import { zatcaQrPayload, decodeZatcaQrPayload } from "mizan";
 
 const payload = zatcaQrPayload({
   sellerName: "متجر تجريبي",
@@ -82,6 +88,11 @@ surfaces them under `extraTags` when present.
 | `splitVat(amount, rate = 0.15)` | `{ net, vat, total }` that sums exactly |
 | `zatcaQrPayload(fields)` | Base64 TLV payload for a Phase 1 QR code |
 | `decodeZatcaQrPayload(base64)` | Decode a payload back into fields |
+| `isValidSaudiCrNumber(text)` / `parseSaudiCrNumber(text)` | Commercial registration format; tells legacy CR from the unified national number (700…) |
+| `isValidSaudiUnifiedNumber(text)` | Unified national number: 10 digits starting with 7 |
+| `normalizeSaudiShortAddress(text)` / `parseSaudiShortAddress(text)` | National Address short code (`RAGI2929`): normalize, validate, split into letters + building number |
+| `vatInvoiceTotals(items, options?)` | Per-line VAT invoice totals (discounts, VAT-inclusive prices) that sum exactly — feeds the ZATCA QR payload |
+| `formatSar(amount, options?)` | Saudi riyal formatting: `١٬٢٣٤٫٥٠ ر.س.` / `SAR 1,234.50` |
 
 TypeScript types are included. Works in Node ≥ 18 and modern browsers
 (no Node-only APIs in the core).
@@ -89,14 +100,18 @@ TypeScript types are included. Works in Node ≥ 18 and modern browsers
 ## CLI
 
 ```bash
-npx saudi-dev-kit phone 0551234567
-npx saudi-dev-kit iban SA0380000000608010167519
-npx saudi-dev-kit id 1000000008
-npx saudi-dev-kit vat 100
-npx saudi-dev-kit qr --seller "متجر تجريبي" --vat-number 300000000000003 \
+npx mizan phone 0551234567
+npx mizan iban SA0380000000608010167519
+npx mizan id 1000000008
+npx mizan vat 100
+npx mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 \
   --total 115 --vat-total 15
-npx saudi-dev-kit qr decode <base64>
+npx mizan qr decode <base64>
+npx mizan cr 7001234567
+npx mizan address RAGI2929
 ```
+
+The former `saudi-dev-kit` command name is kept as an alias.
 
 ## Demo
 
@@ -118,10 +133,16 @@ synthetic examples only.
 
 [MIT](LICENSE)
 
-## What's new in 1.1.0
+## What's new in 1.2.0
 
-Landline validation (`normalizeSaudiLandline`), postal codes
-(`isValidSaudiPostalCode`), VAT registration numbers
-(`isValidSaudiVatNumber` — 15 digits starting and ending with 3),
-and display masking (`maskSaudiPhone`, `maskIban`) for logs and UIs.
-All validators remain format/checksum only.
+**Renamed:** `saudi-dev-kit` is now **mizan** (ميزان, "balance /
+scales"). Update your install/import to `mizan`; the `mizan` CLI
+is new, with `saudi-dev-kit` kept as a command alias.
+
+New: commercial registration / unified national number checks
+(`parseSaudiCrNumber` tells legacy CR from the 700… unified
+number), National Address short codes (`parseSaudiShortAddress`),
+`vatInvoiceTotals()` for exact per-line invoice math that feeds
+the ZATCA QR payload, and `formatSar()` riyal formatting. CLI:
+new `cr` and `address` commands. All validators remain
+format/checksum only.

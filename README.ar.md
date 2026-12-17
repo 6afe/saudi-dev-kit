@@ -1,4 +1,10 @@
-# saudi-dev-kit
+# ⚖️ mizan
+
+> **mizan** (ميزان — للتحقق وحسابات الضريبة اللي لازم تتوازن
+> بالهللة) هو الاسم الجديد لمكتبة **saudi-dev-kit** — نفس
+> المكتبة باسم أوضح: ثبّت `mizan` بدل `saudi-dev-kit` واستورد
+> من `"mizan"`. أمر `saudi-dev-kit` القديم ما زال يعمل كاسم
+> بديل في سطر الأوامر.
 
 مكتبة جافاسكربت/تايب سكربت بدون أي اعتمادات، تجمع الأدوات اللي يحتاجها
 المطور السعودي باستمرار: أرقام الجوال، الآيبان، التحقق من رقم الهوية
@@ -15,13 +21,13 @@
 ## التثبيت
 
 ```bash
-npm install saudi-dev-kit
+npm install mizan
 ```
 
 ## مثال
 
 ```js
-import { normalizeSaudiPhone, addVat, zatcaQrPayload } from "saudi-dev-kit";
+import { normalizeSaudiPhone, addVat, zatcaQrPayload } from "mizan";
 
 normalizeSaudiPhone("٠٥٥ ١٢٣-٤٥٦٧"); // "+966551234567"
 addVat(100);                          // 115
@@ -46,15 +52,21 @@ const payload = zatcaQrPayload({
 | `isValidSaudiNationalId` / `isValidIqama` | التحقق من صيغة ورقم تحقق الهوية (تبدأ بـ1) والإقامة (تبدأ بـ2) |
 | `vatAmount` / `addVat` / `removeVat` / `splitVat` | حسابات ضريبة القيمة المضافة (15% افتراضيًا) |
 | `zatcaQrPayload` / `decodeZatcaQrPayload` | توليد وفك حمولة QR للفوترة الإلكترونية (المرحلة الأولى) |
+| `isValidSaudiCrNumber` / `parseSaudiCrNumber` | صيغة رقم السجل التجاري، والتمييز بين السجل القديم والرقم الوطني الموحد (يبدأ بـ7) |
+| `parseSaudiShortAddress` | العنوان الوطني المختصر (`RAGI2929`): تحقق وتقسيم إلى حروف ورقم مبنى |
+| `vatInvoiceTotals` | إجماليات فاتورة ضريبية لكل بند (خصومات وأسعار شاملة الضريبة) بمجاميع دقيقة |
+| `formatSar` | تنسيق المبالغ بالريال السعودي |
 
 أنواع TypeScript مضمنة، وتعمل في Node 18+ والمتصفحات الحديثة.
 
 ## سطر الأوامر
 
 ```bash
-npx saudi-dev-kit phone 0551234567
-npx saudi-dev-kit vat 100
-npx saudi-dev-kit qr --seller "متجر تجريبي" --vat-number 300000000000003 --total 115 --vat-total 15
+npx mizan phone 0551234567
+npx mizan vat 100
+npx mizan cr 7001234567
+npx mizan address RAGI2929
+npx mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 --total 115 --vat-total 15
 ```
 
 ## الترخيص

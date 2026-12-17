@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+
+- **Renamed:** `saudi-dev-kit` is now **mizan** (ميزان,
+  "balance / scales" — validation and VAT that must balance).
+  Install/import `mizan`; the `mizan` CLI is new and the old
+  `saudi-dev-kit` command remains as an alias. The GitHub
+  repository keeps its original name.
+- New: `isValidSaudiCrNumber` / `isValidSaudiUnifiedNumber` /
+  `parseSaudiCrNumber` (legacy CR vs unified national number),
+  `normalizeSaudiShortAddress` / `isValidSaudiShortAddress` /
+  `parseSaudiShortAddress` (National Address short code),
+  `vatInvoiceTotals` (exact per-line invoice totals), and
+  `formatSar`.
+- CLI: new `cr` and `address` commands.
+
 ## 1.1.0
 
 - New validators: `normalizeSaudiLandline` / `isValidSaudiLandline`,

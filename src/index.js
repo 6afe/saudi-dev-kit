@@ -1,5 +1,5 @@
 /**
- * saudi-dev-kit
+ * mizan (formerly saudi-dev-kit)
  * Dependency-free validation and formatting utilities Saudi developers
  * repeatedly need: mobile numbers, IBANs, national ID / iqama checksums,
  * VAT math, and ZATCA Phase 1 e-invoice QR payloads (TLV + Base64).
@@ -426,6 +426,189 @@ export function decodeZatcaQrPayload(base64) {
   return extraTags.length ? { ...fields, extraTags } : fields;
 }
 
+/* ------------------------------------------------------------------ */
+/* Commercial registration (CR) / unified national number              */
+/* ------------------------------------------------------------------ */
+
+function compactCr(text) {
+  if (typeof text !== "string") return null;
+  const digits = toWesternDigits(text).replace(/[\s-]/g, "");
+  return /^[1-9]\d{9}$/.test(digits) ? digits : null;
+}
+
+/**
+ * True for a well-formed Saudi commercial registration number:
+ * 10 digits. Legacy CR numbers (e.g. 1010… for Riyadh, 4030… for
+ * Jeddah) and the current unified national number (700…, starting
+ * with 7) are both accepted; use parseSaudiCrNumber to tell them
+ * apart. Arabic digits, spaces and dashes are accepted. Format
+ * only — there is no public checksum, and this does not prove the
+ * registration exists; verify it with the Ministry of Commerce.
+ */
+export function isValidSaudiCrNumber(text) {
+  return compactCr(text) !== null;
+}
+
+/**
+ * True for a Saudi unified national number (الرقم الوطني الموحد):
+ * 10 digits starting with 7 — since the 2025 Commercial Register
+ * Law, the establishment's sole identifier, replacing the legacy
+ * CR number. Format only.
+ */
+export function isValidSaudiUnifiedNumber(text) {
+  const digits = compactCr(text);
+  return digits !== null && digits.startsWith("7");
+}
+
+/**
+ * Parse a CR / unified number into
+ * { number, kind: "unified" | "legacy", isUnified }, or null when
+ * the input is not 10 digits. Format only.
+ */
+export function parseSaudiCrNumber(text) {
+  const number = compactCr(text);
+  if (!number) return null;
+  const isUnified = number.startsWith("7");
+  return { number, kind: isUnified ? "unified" : "legacy", isUnified };
+}
+
+/* ------------------------------------------------------------------ */
+/* National Address short code (العنوان المختصر)                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Normalize a Saudi National Address short code to its canonical
+ * 8-character form: 4 Latin letters + 4-digit building number,
+ * e.g. "RAGI2929". Lowercase, a space/dash between the halves, and
+ * Arabic digits are accepted. Returns null for anything else.
+ * Format only — it does not prove the address is registered;
+ * only SPL (Saudi Post) can resolve a code to a full address.
+ */
+export function normalizeSaudiShortAddress(text) {
+  if (typeof text !== "string") return null;
+  const code = toWesternDigits(text).replace(/[\s-]/g, "").toUpperCase();
+  return /^[A-Z]{4}\d{4}$/.test(code) ? code : null;
+}
+
+/** True when the input is a well-formed National Address short code. */
+export function isValidSaudiShortAddress(text) {
+  return normalizeSaudiShortAddress(text) !== null;
+}
+
+/**
+ * Parse a short code into its documented positions:
+ * { code, letters, buildingNumber, regionCode, branchCode,
+ *   divisionCode, uniqueCode }
+ * The first three letters encode region/branch/division in SPL's
+ * internal tables (not published, so they cannot be decoded to a
+ * city here); the digits are the building number. Null if invalid.
+ */
+export function parseSaudiShortAddress(text) {
+  const code = normalizeSaudiShortAddress(text);
+  if (!code) return null;
+  return {
+    code,
+    letters: code.slice(0, 4),
+    buildingNumber: code.slice(4),
+    regionCode: code[0],
+    branchCode: code[1],
+    divisionCode: code[2],
+    uniqueCode: code[3],
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* VAT invoice totals                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Totals for a VAT invoice from its line items, rounded per line
+ * to 2 decimals so the lines always sum exactly to the totals —
+ * the numbers a ZATCA QR payload needs (`total`, `vatTotal`).
+ *
+ * items: [{ quantity = 1, unitPrice, discount?, discountRate? }]
+ *   discount is a pre-VAT amount for the whole line;
+ *   discountRate is a fraction of the line (0.1 = 10%). Not both.
+ * options: { rate = 0.15, pricesIncludeVat = false }
+ *   With pricesIncludeVat, unitPrice is VAT-inclusive; discount is
+ *   still a pre-VAT amount.
+ *
+ * Returns { lines, subtotal, discountTotal, netTotal, vatTotal,
+ * total, rate } where each line is { index, quantity, unitPrice,
+ * discount, net, vat, total } and subtotal - discountTotal ===
+ * netTotal, netTotal + vatTotal === total (exact at 2 decimals).
+ */
+export function vatInvoiceTotals(items, options = {}) {
+  if (!Array.isArray(items)) throw new TypeError("items must be an array");
+  const rate = assertRate(options.rate ?? 0.15);
+  const includeVat = Boolean(options.pricesIncludeVat);
+  const lines = items.map((item, index) => {
+    if (!item || typeof item !== "object") {
+      throw new TypeError(`items[${index}] must be an object`);
+    }
+    const quantity = item.quantity ?? 1;
+    if (typeof quantity !== "number" || !Number.isFinite(quantity) || quantity <= 0) {
+      throw new TypeError(`items[${index}].quantity must be a positive finite number`);
+    }
+    const unitPrice = assertAmount(item.unitPrice, `items[${index}].unitPrice`);
+    if (item.discount !== undefined && item.discountRate !== undefined) {
+      throw new TypeError(`items[${index}]: pass discount or discountRate, not both`);
+    }
+    const grossNet = includeVat
+      ? removeVat(quantity * unitPrice, rate)
+      : round2(quantity * unitPrice);
+    let discount = 0;
+    if (item.discount !== undefined) {
+      discount = round2(assertAmount(item.discount, `items[${index}].discount`));
+    } else if (item.discountRate !== undefined) {
+      const dr = item.discountRate;
+      if (typeof dr !== "number" || !Number.isFinite(dr) || dr < 0 || dr > 1) {
+        throw new TypeError(`items[${index}].discountRate must be between 0 and 1`);
+      }
+      discount = round2(grossNet * dr);
+    }
+    if (discount < 0) {
+      throw new TypeError(`items[${index}].discount must not be negative`);
+    }
+    const net = round2(grossNet - discount);
+    const vat = vatAmount(net, rate);
+    return {
+      index, quantity, unitPrice, discount, net, vat,
+      total: round2(net + vat),
+    };
+  });
+  const sum = (key) => round2(lines.reduce((acc, l) => acc + l[key], 0));
+  const netTotal = sum("net");
+  const discountTotal = sum("discount");
+  const vatTotal = sum("vat");
+  return {
+    lines,
+    subtotal: round2(netTotal + discountTotal),
+    discountTotal,
+    netTotal,
+    vatTotal,
+    total: round2(netTotal + vatTotal),
+    rate,
+  };
+}
+
+/**
+ * Format an amount in Saudi riyals (SAR) for display:
+ *   formatSar(1234.5)                  -> "١٬٢٣٤٫٥٠ ر.س." (ar-SA)
+ *   formatSar(1234.5, { locale: "en-SA" }) -> "SAR 1,234.50"
+ * Extra Intl.NumberFormat options can be passed through, e.g.
+ * { minimumFractionDigits: 0 }.
+ */
+export function formatSar(amount, options = {}) {
+  assertAmount(amount);
+  const { locale = "ar-SA", ...rest } = options;
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "SAR",
+    ...rest,
+  }).format(amount);
+}
+
 export default {
   normalizeSaudiPhone,
   isValidSaudiPhone,
@@ -447,4 +630,12 @@ export default {
   isValidSaudiVatNumber,
   maskSaudiPhone,
   maskIban,
+  isValidSaudiCrNumber,
+  isValidSaudiUnifiedNumber,
+  parseSaudiCrNumber,
+  normalizeSaudiShortAddress,
+  isValidSaudiShortAddress,
+  parseSaudiShortAddress,
+  vatInvoiceTotals,
+  formatSar,
 };

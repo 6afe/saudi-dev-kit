@@ -1,5 +1,5 @@
 /**
- * saudi-dev-kit — validation/formatting utilities for Saudi developers.
+ * mizan (formerly saudi-dev-kit) — validation/formatting utilities for Saudi developers.
  * All validators check format and checksum only; a passing result does
  * not prove that an identifier exists or belongs to anyone.
  */
@@ -70,7 +70,74 @@ export interface DecodedZatcaQr {
 }
 export declare function decodeZatcaQrPayload(base64: string): DecodedZatcaQr;
 
-declare const saudiDevKit: {
+export declare function isValidSaudiCrNumber(text: string): boolean;
+export declare function isValidSaudiUnifiedNumber(text: string): boolean;
+export interface SaudiCrParts {
+  number: string;
+  kind: "unified" | "legacy";
+  isUnified: boolean;
+}
+export declare function parseSaudiCrNumber(text: string): SaudiCrParts | null;
+
+export declare function normalizeSaudiShortAddress(text: string): string | null;
+export declare function isValidSaudiShortAddress(text: string): boolean;
+export interface SaudiShortAddressParts {
+  code: string;
+  letters: string;
+  buildingNumber: string;
+  regionCode: string;
+  branchCode: string;
+  divisionCode: string;
+  uniqueCode: string;
+}
+export declare function parseSaudiShortAddress(
+  text: string,
+): SaudiShortAddressParts | null;
+
+export interface VatInvoiceItem {
+  quantity?: number;
+  unitPrice: number;
+  /** Pre-VAT discount amount for the whole line. */
+  discount?: number;
+  /** Fraction of the line, 0..1 (0.1 = 10%). Not with `discount`. */
+  discountRate?: number;
+}
+export interface VatInvoiceOptions {
+  rate?: number;
+  pricesIncludeVat?: boolean;
+}
+export interface VatInvoiceLine {
+  index: number;
+  quantity: number;
+  unitPrice: number;
+  discount: number;
+  net: number;
+  vat: number;
+  total: number;
+}
+export interface VatInvoiceTotals {
+  lines: VatInvoiceLine[];
+  subtotal: number;
+  discountTotal: number;
+  netTotal: number;
+  vatTotal: number;
+  total: number;
+  rate: number;
+}
+export declare function vatInvoiceTotals(
+  items: VatInvoiceItem[],
+  options?: VatInvoiceOptions,
+): VatInvoiceTotals;
+
+export interface FormatSarOptions extends Intl.NumberFormatOptions {
+  locale?: string;
+}
+export declare function formatSar(
+  amount: number,
+  options?: FormatSarOptions,
+): string;
+
+declare const mizan: {
   normalizeSaudiPhone: typeof normalizeSaudiPhone;
   isValidSaudiPhone: typeof isValidSaudiPhone;
   formatSaudiPhone: typeof formatSaudiPhone;
@@ -91,5 +158,13 @@ declare const saudiDevKit: {
   isValidSaudiVatNumber: typeof isValidSaudiVatNumber;
   maskSaudiPhone: typeof maskSaudiPhone;
   maskIban: typeof maskIban;
+  isValidSaudiCrNumber: typeof isValidSaudiCrNumber;
+  isValidSaudiUnifiedNumber: typeof isValidSaudiUnifiedNumber;
+  parseSaudiCrNumber: typeof parseSaudiCrNumber;
+  normalizeSaudiShortAddress: typeof normalizeSaudiShortAddress;
+  isValidSaudiShortAddress: typeof isValidSaudiShortAddress;
+  parseSaudiShortAddress: typeof parseSaudiShortAddress;
+  vatInvoiceTotals: typeof vatInvoiceTotals;
+  formatSar: typeof formatSar;
 };
-export default saudiDevKit;
+export default mizan;

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in saudi-dev-kit.
+Thanks for your interest in mizan (formerly saudi-dev-kit).
 
 ## Ground rules
 
