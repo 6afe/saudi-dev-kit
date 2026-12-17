@@ -2,8 +2,8 @@
 
 > **mizan** (ميزان — "balance / scales", for validation and VAT
 > math that has to balance to the halala) is the new name of
-> **saudi-dev-kit**. Same library, sharper name: install `mizan`
-> instead of `saudi-dev-kit`, and import from `"mizan"`. The old
+> **saudi-dev-kit**. Same library, sharper name: install `@6afe/mizan`
+> instead of `saudi-dev-kit`, and import from `"@6afe/mizan"`. The old
 > `saudi-dev-kit` CLI command still works as an alias.
 
 Dependency-free validation and formatting utilities Saudi developers
@@ -22,7 +22,7 @@ QR payloads** (TLV + Base64). Includes a CLI.
 ## Install
 
 ```bash
-npm install mizan
+npm install @6afe/mizan
 ```
 
 ## Usage
@@ -35,7 +35,7 @@ import {
   isValidSaudiNationalId,
   addVat,
   zatcaQrPayload,
-} from "mizan";
+} from "@6afe/mizan";
 
 normalizeSaudiPhone("٠٥٥ ١٢٣-٤٥٦٧");        // "+966551234567"
 isValidSaudiIban("SA03 8000 0000 6080 1016 7519"); // true
@@ -47,7 +47,7 @@ addVat(100);                                   // 115
 ## ZATCA Phase 1 QR payload
 
 ```js
-import { zatcaQrPayload, decodeZatcaQrPayload } from "mizan";
+import { zatcaQrPayload, decodeZatcaQrPayload } from "@6afe/mizan";
 
 const payload = zatcaQrPayload({
   sellerName: "متجر تجريبي",
@@ -100,15 +100,15 @@ TypeScript types are included. Works in Node ≥ 18 and modern browsers
 ## CLI
 
 ```bash
-npx mizan phone 0551234567
-npx mizan iban SA0380000000608010167519
-npx mizan id 1000000008
-npx mizan vat 100
-npx mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 \
+npx @6afe/mizan phone 0551234567
+npx @6afe/mizan iban SA0380000000608010167519
+npx @6afe/mizan id 1000000008
+npx @6afe/mizan vat 100
+npx @6afe/mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 \
   --total 115 --vat-total 15
-npx mizan qr decode <base64>
-npx mizan cr 7001234567
-npx mizan address RAGI2929
+npx @6afe/mizan qr decode <base64>
+npx @6afe/mizan cr 7001234567
+npx @6afe/mizan address RAGI2929
 ```
 
 The former `saudi-dev-kit` command name is kept as an alias.
@@ -136,7 +136,7 @@ synthetic examples only.
 ## What's new in 1.2.0
 
 **Renamed:** `saudi-dev-kit` is now **mizan** (ميزان, "balance /
-scales"). Update your install/import to `mizan`; the `mizan` CLI
+scales"). Update your install/import to `@6afe/mizan`; the `mizan` CLI
 is new, with `saudi-dev-kit` kept as a command alias.
 
 New: commercial registration / unified national number checks

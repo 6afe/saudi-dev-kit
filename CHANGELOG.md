@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Published as `@6afe/mizan` (npm blocked the unscoped name for similarity).
+
+
 ## 1.2.0
 
 - **Renamed:** `saudi-dev-kit` is now **mizan** (ميزان,

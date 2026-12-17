@@ -7,7 +7,7 @@
   "bugs": {
     "url": "https://github.com/6afe/saudi-dev-kit/issues"
   },
-  "description": "mizan — dependency-free Saudi developer utilities for JavaScript and TypeScript: mobile and IBAN validation, national ID / iqama checksums, CR and National Address short codes, VAT invoice totals, and ZATCA Phase 1 e-invoice QR payloads (TLV + Base64), with a CLI. Formerly saudi-dev-kit.",
+  "description": "mizan \u2014 dependency-free Saudi developer utilities for JavaScript and TypeScript: mobile and IBAN validation, national ID / iqama checksums, CR and National Address short codes, VAT invoice totals, and ZATCA Phase 1 e-invoice QR payloads (TLV + Base64), with a CLI. Formerly saudi-dev-kit.",
   "engines": {
     "node": ">=18"
   },
@@ -47,7 +47,7 @@
   ],
   "license": "MIT",
   "main": "./src/index.js",
-  "name": "mizan",
+  "name": "@6afe/mizan",
   "publishConfig": {
     "access": "public"
   },
@@ -61,5 +61,5 @@
   "sideEffects": false,
   "type": "module",
   "types": "./src/index.d.ts",
-  "version": "1.2.0"
+  "version": "1.2.1"
 }

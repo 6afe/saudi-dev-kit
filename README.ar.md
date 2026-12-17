@@ -21,13 +21,13 @@
 ## التثبيت
 
 ```bash
-npm install mizan
+npm install @6afe/mizan
 ```
 
 ## مثال
 
 ```js
-import { normalizeSaudiPhone, addVat, zatcaQrPayload } from "mizan";
+import { normalizeSaudiPhone, addVat, zatcaQrPayload } from "@6afe/mizan";
 
 normalizeSaudiPhone("٠٥٥ ١٢٣-٤٥٦٧"); // "+966551234567"
 addVat(100);                          // 115
@@ -62,11 +62,11 @@ const payload = zatcaQrPayload({
 ## سطر الأوامر
 
 ```bash
-npx mizan phone 0551234567
-npx mizan vat 100
-npx mizan cr 7001234567
-npx mizan address RAGI2929
-npx mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 --total 115 --vat-total 15
+npx @6afe/mizan phone 0551234567
+npx @6afe/mizan vat 100
+npx @6afe/mizan cr 7001234567
+npx @6afe/mizan address RAGI2929
+npx @6afe/mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 --total 115 --vat-total 15
 ```
 
 ## الترخيص
