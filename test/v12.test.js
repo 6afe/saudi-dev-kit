@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   isValidSaudiCrNumber, isValidSaudiUnifiedNumber, parseSaudiCrNumber,
   normalizeSaudiShortAddress, isValidSaudiShortAddress,
@@ -103,7 +104,7 @@ test("formatSar in Arabic and English locales", () => {
 });
 
 test("CLI cr and address commands", () => {
-  const bin = new URL("../bin/saudi-dev-kit.js", import.meta.url).pathname;
+  const bin = fileURLToPath(new URL("../bin/saudi-dev-kit.js", import.meta.url));
   const cr = execFileSync(process.execPath, [bin, "cr", "7001234567"],
     { encoding: "utf8" });
   assert.match(cr, /7001234567 — unified format/);

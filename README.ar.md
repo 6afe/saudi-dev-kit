@@ -50,6 +50,9 @@ const payload = zatcaQrPayload({
 | `isValidSaudiPhone` / `formatSaudiPhone` | التحقق من الجوال وتنسيقه للعرض |
 | `isValidSaudiIban` / `formatIban` / `parseSaudiIban` | الآيبان السعودي: تحقق mod-97، تنسيق، واستخراج رمز البنك |
 | `isValidSaudiNationalId` / `isValidIqama` | التحقق من صيغة ورقم تحقق الهوية (تبدأ بـ1) والإقامة (تبدأ بـ2) |
+| `classifySaudiId` / `isValidSaudiId` / `maskSaudiId` | تمييز الهوية الوطنية من الإقامة بدالة واحدة، وإخفاء الرقم (`1*******08`) — نفس تنبيه رقم التحقق |
+| `getSaudiBank` | اسم البنك (عربي/إنجليزي) من الآيبان أو رمز البنك؛ قائمة محدودة للبنوك الرئيسية وتُرجع `null` لغير المعروف |
+| `validateZatcaQrPayload` | فحص بنية رمز QR لزاتكا (المرحلة الأولى فقط) دون رمي أخطاء؛ لا يتحقق من توقيع المرحلة الثانية |
 | `vatAmount` / `addVat` / `removeVat` / `splitVat` | حسابات ضريبة القيمة المضافة (15% افتراضيًا) |
 | `zatcaQrPayload` / `decodeZatcaQrPayload` | توليد وفك حمولة QR للفوترة الإلكترونية (المرحلة الأولى) |
 | `isValidSaudiCrNumber` / `parseSaudiCrNumber` | صيغة رقم السجل التجاري، والتمييز بين السجل القديم والرقم الوطني الموحد (يبدأ بـ7) |

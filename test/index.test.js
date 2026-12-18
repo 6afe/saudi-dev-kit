@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   normalizeSaudiPhone,
   isValidSaudiPhone,
@@ -240,7 +241,7 @@ test("decodeZatcaQrPayload surfaces extra Phase 2 tags", () => {
 
 /* CLI */
 
-const CLI = new URL("../bin/saudi-dev-kit.js", import.meta.url).pathname;
+const CLI = fileURLToPath(new URL("../bin/saudi-dev-kit.js", import.meta.url));
 const run = (...args) => execFileSync("node", [CLI, ...args], { encoding: "utf8" }).trim();
 
 test("CLI phone, iban, id and vat commands", () => {

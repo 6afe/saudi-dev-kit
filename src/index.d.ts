@@ -166,5 +166,42 @@ declare const mizan: {
   parseSaudiShortAddress: typeof parseSaudiShortAddress;
   vatInvoiceTotals: typeof vatInvoiceTotals;
   formatSar: typeof formatSar;
+  classifySaudiId: typeof classifySaudiId;
+  isValidSaudiId: typeof isValidSaudiId;
+  maskSaudiId: typeof maskSaudiId;
+  getSaudiBank: typeof getSaudiBank;
+  validateZatcaQrPayload: typeof validateZatcaQrPayload;
 };
+
+export interface SaudiIdClassification {
+  type: "national_id" | "iqama";
+  id: string;
+}
+export declare function classifySaudiId(text: string): SaudiIdClassification | null;
+export declare function isValidSaudiId(text: string): boolean;
+export declare function maskSaudiId(text: string): string | null;
+
+export interface SaudiBank {
+  code: string;
+  name: string;
+  nameAr: string;
+}
+export declare function getSaudiBank(ibanOrCode: string): SaudiBank | null;
+
+export interface ZatcaQrExpected {
+  sellerName?: string;
+  vatNumber?: string;
+  total?: number | string;
+  vatTotal?: number | string;
+}
+export interface ZatcaQrValidation {
+  valid: boolean;
+  errors: string[];
+  fields: Record<string, unknown> | null;
+}
+export declare function validateZatcaQrPayload(
+  base64: string,
+  expected?: ZatcaQrExpected,
+): ZatcaQrValidation;
+
 export default mizan;

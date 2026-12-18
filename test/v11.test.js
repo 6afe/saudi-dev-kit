@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import {
   normalizeSaudiPhone, normalizeSaudiLandline, isValidSaudiLandline,
   isValidSaudiPostalCode, isValidSaudiVatNumber, maskSaudiPhone,
@@ -46,8 +48,8 @@ test("VAT rounding is symmetric for negative amounts", () => {
 });
 
 test("CLI --help exits 0 and --version prints version", () => {
-  const bin = new URL("../bin/saudi-dev-kit.js", import.meta.url).pathname;
+  const bin = fileURLToPath(new URL("../bin/saudi-dev-kit.js", import.meta.url));
   execFileSync(process.execPath, [bin, "--help"], { encoding: "utf8" });
   const out = execFileSync(process.execPath, [bin, "--version"], { encoding: "utf8" });
-  assert.equal(out.trim(), "1.2.0");
+  assert.equal(out.trim(), JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
 });

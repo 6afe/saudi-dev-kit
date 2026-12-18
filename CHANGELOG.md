@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0
+
+- New: `classifySaudiId` / `isValidSaudiId` (one call for "national ID
+  or iqama?"), `maskSaudiId` (`1*******08`).
+- New: `getSaudiBank` — bank name (English/Arabic) from an IBAN or a
+  2-digit bank code. Small hand-maintained snapshot of major banks,
+  informational only; unknown codes return `null`.
+- New: `validateZatcaQrPayload` — non-throwing structural check of a
+  ZATCA **Phase 1** QR payload (VAT number format, timestamp, amounts,
+  vatTotal <= total, optional expected fields). Phase 2 signatures are
+  not verified.
+- CLI: `mizan qr verify <base64>` (exit 1 when invalid), `mizan id`
+  and `mizan iban` use the new helpers (IBAN shows the bank).
+- Fix: `mizan --version` printed a hard-coded `1.2.0`; it now reads
+  package.json.
+- Tests: CLI tests now work on Windows (`fileURLToPath`); a test checks
+  that every export is declared in `index.d.ts`.
+
 ## 1.2.1
 
 - Published as `@6afe/mizan` (npm blocked the unscoped name for similarity).

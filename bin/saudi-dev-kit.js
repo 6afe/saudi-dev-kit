@@ -9,15 +9,18 @@
  *   mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 \
  *       --timestamp 2026-12-17T10:30:00Z --total 115 --vat-total 15
  *   mizan qr decode <base64>
+ *   mizan qr verify <base64>
  */
+import { readFileSync } from "node:fs";
 import {
+  classifySaudiId,
+  getSaudiBank,
+  validateZatcaQrPayload,
   normalizeSaudiPhone,
   formatSaudiPhone,
   isValidSaudiIban,
   formatIban,
   parseSaudiIban,
-  isValidSaudiNationalId,
-  isValidIqama,
   splitVat,
   removeVat,
   zatcaQrPayload,
@@ -28,7 +31,8 @@ import {
 
 const [command, ...args] = process.argv.slice(2);
 if (command === "--version" || command === "-v") {
-  console.log("1.2.0");
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  console.log(pkg.version);
   process.exit(0);
 }
 const flags = {};
@@ -62,18 +66,15 @@ switch (command) {
     if (!isValidSaudiIban(positional[0])) fail("Invalid Saudi IBAN");
     const parts = parseSaudiIban(positional[0]);
     console.log(formatIban(positional[0]));
-    console.log(`bank code: ${parts.bankCode}, account: ${parts.accountNumber}`);
+    const bank = getSaudiBank(positional[0]);
+    console.log(`bank code: ${parts.bankCode}${bank ? ` (${bank.name})` : ""}, account: ${parts.accountNumber}`);
     break;
   }
   case "id": {
     if (!positional[0]) fail("Usage: mizan id <10-digit number>");
-    if (isValidSaudiNationalId(positional[0])) {
-      console.log("Valid national ID format/checksum (does not prove it exists)");
-    } else if (isValidIqama(positional[0])) {
-      console.log("Valid iqama format/checksum (does not prove it exists)");
-    } else {
-      fail("Invalid national ID / iqama format or checksum");
-    }
+    const cls = classifySaudiId(positional[0]);
+    if (!cls) fail("Invalid national ID / iqama format or checksum");
+    console.log(`Valid ${cls.type === "iqama" ? "iqama" : "national ID"} format/checksum (does not prove it exists)`);
     break;
   }
   case "vat": {
@@ -90,6 +91,12 @@ switch (command) {
     break;
   }
   case "qr": {
+    if (positional[0] === "verify") {
+      if (!positional[1]) fail("Usage: mizan qr verify <base64>");
+      const result = validateZatcaQrPayload(positional[1]);
+      console.log(JSON.stringify(result, null, 2));
+      process.exit(result.valid ? 0 : 1);
+    }
     if (positional[0] === "decode") {
       if (!positional[1]) fail("Usage: mizan qr decode <base64>");
       console.log(JSON.stringify(decodeZatcaQrPayload(positional[1]), null, 2));
@@ -134,6 +141,7 @@ Usage:
                    --total <n> --vat-total <n> [--timestamp <ISO>]
                                            ZATCA Phase 1 QR payload (Base64 TLV)
   mizan qr decode <base64>         Decode a ZATCA QR payload
+  mizan qr verify <base64>         Check a Phase 1 payload's structure (exit 1 if invalid)
   mizan cr <number>                Check CR / unified number format
   mizan address <RAGI2929>         Check National Address short code
 

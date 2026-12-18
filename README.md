@@ -82,6 +82,10 @@ surfaces them under `extraTags` when present.
 | `parseSaudiIban(text)` | `{ country, checkDigits, bankCode, accountNumber, iban }` |
 | `isValidSaudiNationalId(text)` | 10 digits, starts with 1, check digit valid |
 | `isValidIqama(text)` | 10 digits, starts with 2, check digit valid |
+| `classifySaudiId(text)` / `isValidSaudiId(text)` | `{ type: "national_id" \| "iqama", id }` for either kind of 10-digit ID; same checksum caveat |
+| `maskSaudiId(text)` | `1*******08` for logs and display |
+| `getSaudiBank(ibanOrCode)` | `{ code, name, nameAr }` from an IBAN or 2-digit bank code; small snapshot of major banks, `null` if unknown |
+| `validateZatcaQrPayload(base64, expected?)` | Non-throwing Phase 1 structure check: `{ valid, errors, fields }` (no Phase 2 signature check) |
 | `vatAmount(amount, rate = 0.15)` | VAT on a net amount, 2-decimal rounding |
 | `addVat(amount, rate = 0.15)` | Total including VAT |
 | `removeVat(total, rate = 0.15)` | Net amount from a VAT-inclusive total |
@@ -107,6 +111,7 @@ npx @6afe/mizan vat 100
 npx @6afe/mizan qr --seller "متجر تجريبي" --vat-number 300000000000003 \
   --total 115 --vat-total 15
 npx @6afe/mizan qr decode <base64>
+npx @6afe/mizan qr verify <base64>   # exit code 1 if the payload is invalid
 npx @6afe/mizan cr 7001234567
 npx @6afe/mizan address RAGI2929
 ```
@@ -132,6 +137,10 @@ synthetic examples only.
 ## License
 
 [MIT](LICENSE)
+
+## What's new in 1.3.0
+
+`classifySaudiId` / `maskSaudiId`, `getSaudiBank`, `validateZatcaQrPayload` and `mizan qr verify` — see the CHANGELOG.
 
 ## What's new in 1.2.0
 

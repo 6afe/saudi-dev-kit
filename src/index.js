@@ -132,6 +132,37 @@ export function parseSaudiIban(text) {
   };
 }
 
+/**
+ * Saudi bank identifiers (characters 5-6 of the IBAN). A small,
+ * hand-maintained snapshot of major banks — informational only.
+ * Banks merge and rename; unknown codes return null, never a guess.
+ */
+const SAUDI_BANKS = {
+  "05": { name: "Alinma Bank", nameAr: "مصرف الإنماء" },
+  "10": { name: "Saudi National Bank", nameAr: "البنك الأهلي السعودي" },
+  "15": { name: "Bank Albilad", nameAr: "بنك البلاد" },
+  "20": { name: "Riyad Bank", nameAr: "بنك الرياض" },
+  "30": { name: "Arab National Bank", nameAr: "البنك العربي الوطني" },
+  "45": { name: "SAB (formerly SABB)", nameAr: "البنك السعودي الأول" },
+  "55": { name: "Banque Saudi Fransi", nameAr: "البنك السعودي الفرنسي" },
+  "60": { name: "Bank AlJazira", nameAr: "بنك الجزيرة" },
+  "65": { name: "Saudi Investment Bank", nameAr: "البنك السعودي للاستثمار" },
+  "80": { name: "Al Rajhi Bank", nameAr: "مصرف الراجحي" },
+};
+
+/**
+ * Look up a bank from a valid Saudi IBAN or a 2-digit bank code.
+ * Returns { code, name, nameAr } or null (invalid input or a bank
+ * not in the built-in list). Informational; never proof of ownership.
+ */
+export function getSaudiBank(ibanOrCode) {
+  if (typeof ibanOrCode !== "string") return null;
+  const t = toWesternDigits(ibanOrCode).trim();
+  const code = /^\d{2}$/.test(t) ? t : parseSaudiIban(t)?.bankCode;
+  const bank = code && SAUDI_BANKS[code];
+  return bank ? { code, ...bank } : null;
+}
+
 /* ------------------------------------------------------------------ */
 /* National ID and iqama                                               */
 /* ------------------------------------------------------------------ */
@@ -184,6 +215,37 @@ export function isValidSaudiNationalId(text) {
 export function isValidIqama(text) {
   const digits = compactId(text);
   return digits !== null && digits.startsWith("2") && saudiIdChecksumOk(digits);
+}
+
+/**
+ * Classify a 10-digit Saudi identity number. Returns
+ * { type: "national_id" | "iqama", id } when it has a valid shape and
+ * check digit, otherwise null. Handy for forms with one field that
+ * accepts either a citizen ID or a resident iqama. Arabic digits,
+ * spaces and dashes are accepted. Format/checksum only — not proof
+ * the number was issued or belongs to anyone.
+ */
+export function classifySaudiId(text) {
+  const digits = compactId(text);
+  if (digits === null || !saudiIdChecksumOk(digits)) return null;
+  if (digits[0] === "1") return { type: "national_id", id: digits };
+  if (digits[0] === "2") return { type: "iqama", id: digits };
+  return null;
+}
+
+/** True for a well-formed national ID or iqama (see classifySaudiId). */
+export function isValidSaudiId(text) {
+  return classifySaudiId(text) !== null;
+}
+
+/**
+ * Mask a national ID / iqama for display or logs, keeping the first
+ * digit and the last two: "1000000008" -> "1*******08". Returns null
+ * when the input is not a valid ID.
+ */
+export function maskSaudiId(text) {
+  const c = classifySaudiId(text);
+  return c ? `${c.id[0]}${"*".repeat(7)}${c.id.slice(8)}` : null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -426,6 +488,46 @@ export function decodeZatcaQrPayload(base64) {
   return extraTags.length ? { ...fields, extraTags } : fields;
 }
 
+/**
+ * Check a ZATCA Phase 1 QR payload without throwing. Returns
+ * { valid, errors, fields } — `fields` is the decoded payload when it
+ * could be decoded. Checks the VAT number format, an ISO 8601
+ * timestamp, non-negative decimal amounts, and vatTotal <= total.
+ * Phase 1 structure only: it does not verify Phase 2 signatures or
+ * that the invoice is real. Optionally pass `expected`
+ * ({ sellerName, vatNumber, total, vatTotal }) to compare fields.
+ */
+export function validateZatcaQrPayload(base64, expected = {}) {
+  const errors = [];
+  let fields;
+  try {
+    fields = decodeZatcaQrPayload(base64);
+  } catch (error) {
+    return { valid: false, errors: [error.message], fields: null };
+  }
+  if (!isValidSaudiVatNumber(fields.vatNumber)) {
+    errors.push("vatNumber is not a 15-digit Saudi VAT number (3…3)");
+  }
+  const ts = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+  if (!ts.test(fields.timestamp) || Number.isNaN(new Date(fields.timestamp).getTime())) {
+    errors.push("timestamp is not a valid ISO 8601 date-time with timezone");
+  }
+  const money = /^\d+(\.\d{1,2})?$/;
+  for (const key of ["total", "vatTotal"]) {
+    if (!money.test(fields[key])) errors.push(`${key} is not a non-negative decimal amount`);
+  }
+  if (money.test(fields.total) && money.test(fields.vatTotal) &&
+      Number(fields.vatTotal) > Number(fields.total)) {
+    errors.push("vatTotal is greater than total");
+  }
+  for (const key of ["sellerName", "vatNumber", "total", "vatTotal"]) {
+    if (expected[key] === undefined) continue;
+    const want = typeof expected[key] === "number" ? expected[key].toFixed(2) : String(expected[key]);
+    if (want !== fields[key]) errors.push(`${key} does not match the expected value`);
+  }
+  return { valid: errors.length === 0, errors, fields };
+}
+
 /* ------------------------------------------------------------------ */
 /* Commercial registration (CR) / unified national number              */
 /* ------------------------------------------------------------------ */
@@ -638,4 +740,9 @@ export default {
   parseSaudiShortAddress,
   vatInvoiceTotals,
   formatSar,
+  classifySaudiId,
+  isValidSaudiId,
+  maskSaudiId,
+  getSaudiBank,
+  validateZatcaQrPayload,
 };
